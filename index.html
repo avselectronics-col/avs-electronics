@@ -113,6 +113,9 @@
         </div>
         <input type="text" id="nombre-cliente" placeholder="Tu nombre (opcional)" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" />
         <button class="btn-wa" onclick="enviarPedidoWhatsApp()">📲 Pedir por WhatsApp</button>
+                <button onclick="vaciarCarrito()" style="width:100%; background:#fee2e2; color:#991b1b; border:none; padding:9px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer; margin-top:8px;">🗑️ Vaciar carrito</button>
+
+        
       </div>
     </div>
   </div>
@@ -205,18 +208,52 @@
       actualizarCarrito();
     }
 
+        function cambiarCantidadCarrito(id, delta) {
+      const item = carrito.find(i => i.id === id);
+      const prod = productosGlobales.find(p => p.id === id);
+      if (!item || !prod) return;
+      const nuevaCant = item.cantidad + delta;
+      if (nuevaCant <= 0) {
+        carrito = carrito.filter(i => i.id !== id);
+      } else if (nuevaCant <= prod.stock) {
+        item.cantidad = nuevaCant;
+      } else {
+        return alert('No hay más unidades disponibles en stock.');
+      }
+      actualizarCarrito();
+    }
+
+    function eliminarDelCarrito(id) {
+      carrito = carrito.filter(i => i.id !== id);
+      actualizarCarrito();
+    }
+
     function actualizarCarrito() {
       document.getElementById('contador-carrito').textContent = carrito.reduce((s, i) => s + i.cantidad, 0);
       const lista = document.getElementById('lista-carrito');
       let subtotal = 0;
-      lista.innerHTML = carrito.length === 0 ? '<p style="color:#94a3b8;">Tu carrito está vacío.</p>' : '';
+      lista.innerHTML = carrito.length === 0 ? '<p style="color:#9ca3af;">Tu carrito está vacío.</p>' : '';
       carrito.forEach(i => {
         subtotal += i.precio * i.cantidad;
-        lista.innerHTML += `<div style="display:flex; justify-content:space-between; border-bottom:1px solid #f1f5f9; padding:8px 0;"><span>${i.cantidad}x ${i.nombre}</span><b>${formatoCOP.format(i.precio * i.cantidad)}</b></div>`;
+        lista.innerHTML += `
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f3f4f6; padding:10px 0; gap:6px;">
+            <div style="flex:1;">
+              <div style="font-weight:bold; font-size:14px;">${i.nombre}</div>
+              <small style="color:#6b7280;">${formatoCOP.format(i.precio)} c/u</small>
+            </div>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <button onclick="cambiarCantidadCarrito('${i.id}', -1)" style="width:26px; height:26px; border:1px solid #d1d5db; background:#f9fafb; border-radius:6px; cursor:pointer; font-weight:bold;">-</button>
+              <span style="min-width:18px; text-align:center; font-weight:bold;">${i.cantidad}</span>
+              <button onclick="cambiarCantidadCarrito('${i.id}', 1)" style="width:26px; height:26px; border:1px solid #d1d5db; background:#f9fafb; border-radius:6px; cursor:pointer; font-weight:bold;">+</button>
+              <button onclick="eliminarDelCarrito('${i.id}')" title="Quitar producto" style="width:26px; height:26px; border:none; background:#fee2e2; color:#dc2626; border-radius:6px; cursor:pointer; margin-left:2px;">🗑️</button>
+            </div>
+            <div style="font-weight:bold; min-width:72px; text-align:right;">${formatoCOP.format(i.precio * i.cantidad)}</div>
+          </div>`;
       });
       const envio = Number(document.getElementById('zona-envio')?.value || 0);
       document.getElementById('total-carrito').textContent = formatoCOP.format(subtotal + envio);
     }
+
 
     function abrirCarrito() { document.getElementById('modal-carrito').classList.remove('hidden'); }
     function cerrarCarrito() { document.getElementById('modal-carrito').classList.add('hidden'); }
