@@ -87,6 +87,7 @@
   </a>
 
 
+  <div id="toast-aviso" style="position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1e3a8a; color:white; padding:10px 20px; border-radius:25px; font-size:14px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.25); z-index:100; display:none;"></div>
 
   <div id="modal-carrito" class="modal hidden">
     <div class="modal-box">
@@ -195,6 +196,15 @@
       }));
     }
 
+       function mostrarToast(texto) {
+      const t = document.getElementById('toast-aviso');
+      if (!t) return;
+      t.textContent = texto;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
+    }
+
     function agregarAlCarrito(id) {
       const prod = productosGlobales.find(p => p.id === id);
       if (!prod) return;
@@ -206,9 +216,10 @@
         carrito.push({ ...prod, cantidad: 1 });
       }
       actualizarCarrito();
+      mostrarToast(`✅ Agregado: ${prod.nombre}`);
     }
 
-        function cambiarCantidadCarrito(id, delta) {
+    function cambiarCantidadCarrito(id, delta) {
       const item = carrito.find(i => i.id === id);
       const prod = productosGlobales.find(p => p.id === id);
       if (!item || !prod) return;
@@ -226,6 +237,16 @@
     function eliminarDelCarrito(id) {
       carrito = carrito.filter(i => i.id !== id);
       actualizarCarrito();
+      mostrarToast('🗑️ Producto retirado');
+    }
+
+    function vaciarCarrito() {
+      if (carrito.length === 0) return;
+      if (confirm('¿Deseas vaciar todos los productos del carrito?')) {
+        carrito = [];
+        actualizarCarrito();
+        mostrarToast('🗑️ Carrito vaciado');
+      }
     }
 
     function actualizarCarrito() {
