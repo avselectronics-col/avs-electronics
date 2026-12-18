@@ -282,17 +282,30 @@
     function abrirCarrito() { document.getElementById('modal-carrito').classList.remove('hidden'); }
     function cerrarCarrito() { document.getElementById('modal-carrito').classList.add('hidden'); }
 
-    function enviarPedidoWhatsApp() {
-      if (carrito.length === 0) return alert('Agrega al menos un producto.');
+       function construirTextoPedido() {
       const cliente = document.getElementById('nombre-cliente').value.trim() || 'Cliente Web';
       const selEnvio = document.getElementById('zona-envio');
       const costoEnvio = selEnvio ? Number(selEnvio.value) : 0;
-      const nombreEnvio = selEnvio ? selEnvio.options[selEnvio.selectedIndex].getAttribute('data-nombre') : 'Recoger en punto';
+      const nombreEnvio = selEnvio ? selEnvio.options[selEnvio.selectedIndex].getAttribute('data-nombre') : 'Recoger en tienda';
       let msg = `¡Hola *AVS Electronics Tecnología*! Soy *${cliente}* y quiero pedir:\n\n`, subtotal = 0;
       carrito.forEach(i => { subtotal += i.precio * i.cantidad; msg += `• ${i.cantidad}x ${i.nombre} (${formatoCOP.format(i.precio * i.cantidad)})\n`; });
       msg += `\n*Subtotal:* ${formatoCOP.format(subtotal)}\n*Entrega:* ${nombreEnvio} (${formatoCOP.format(costoEnvio)})\n*Total a pagar:* ${formatoCOP.format(subtotal + costoEnvio)}`;
+      return msg;
+    }
+
+    function copiarResumenPedido() {
+      if (carrito.length === 0) return alert('Agrega al menos un producto.');
+      navigator.clipboard.writeText(construirTextoPedido()).then(() => {
+        mostrarToast('📋 Resumen copiado al portapapeles');
+      }).catch(() => alert('No se pudo copiar automáticamente.'));
+    }
+
+    function enviarPedidoWhatsApp() {
+      if (carrito.length === 0) return alert('Agrega al menos un producto.');
+      const msg = construirTextoPedido();
       window.location.href = 'https://api.' + 'whatsapp.com' + '/send?phone=' + TELEFONO_TIENDA + '&text=' + encodeURIComponent(msg);
     }
+
   </script>
 </body>
 </html>
