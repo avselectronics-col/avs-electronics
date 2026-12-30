@@ -310,6 +310,99 @@
 
     async function sumar(id, s) { await fetch(URL_SB + '/rest/v1/productos?id=eq.' + id, { method: 'PATCH', headers: hdr('return=minimal'), body: JSON.stringify({ stock: s + 1 }) }); cargar(); }
     async function borrar(id) { if (confirm('¿Eliminar?')) { await fetch(URL_SB + '/rest/v1/productos?id=eq.' + id, { method: 'DELETE', headers: hdr('return=minimal') }); cargar(); } }
+      let productoFotoId = null;
+
+    async function cargarProductosEnSelectorFoto() {
+      const sel = document.getElementById('select-producto-foto');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">Cargando productos...</option>';
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/productos?select=id,nombre&order=nombre.asc`, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        const lista = await res.json();
+        sel.innerHTML = '';
+        if (!Array.isArray(lista) || lista.length === 0) {
+          sel.innerHTML = '<option value="">Sin productos encontrados</option>';
+          return;
+        }
+        lista.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.nombre;
+          sel.appendChild(opt);
+        });
+      } catch (e) {
+        sel.innerHTML = '<option value="">Error cargando lista</option>';
+      }
+    }
+
+    cargarProductosEnSelectorFoto();
+
+    function iniciarCambioFoto() {
+      const sel = document.getElementById('select-producto-foto');
+      if (!sel || !sel.value) {
+        alert('Primero elige un producto de la lista.');
+        return;
+      }
+      productoFotoId = sel.value;
+      const input = document.getElementById('input-cambiar-foto');
+      input.value = '';
+      input.click();
+    }
+
+    async function procesarCambioFoto(event) {
+      const archivo = event.target.files?.[0];
+      if (!archivo || !productoFotoId) return;
+
+      const ext = (archivo.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const nombreArchivo = `${productoFotoId}_${Date.now()}.${ext}`;
+      const authToken = (typeof token !== 'undefined' && token) ? token : SUPABASE_KEY;
+
+      try {
+        const resSubida = await fetch(`${SUPABASE_URL}/storage/v1/object/productos/${nombreArchivo}`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': archivo.type || 'image/jpeg',
+            'x-upsert': 'true'
+          },
+          body: archivo
+        });
+        if (!resSubida.ok) {
+          const detalle = await resSubida.text();
+          throw new Error('Error subiendo foto: ' + detalle);
+        }
+
+        const nuevaUrl = `${SUPABASE_URL}/storage/v1/object/public/productos/${nombreArchivo}`;
+        const resPatch = await fetch(`${SUPABASE_URL}/rest/v1/productos?id=eq.${encodeURIComponent(productoFotoId)}`, {
+          method: 'PATCH',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({ imagen_url: nuevaUrl })
+        });
+        if (!resPatch.ok) {
+          const detalle = await resPatch.text();
+          throw new Error('Error actualizando producto: ' + detalle);
+        }
+
+        alert('Foto actualizada correctamente.');
+        location.reload();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        productoFotoId = null;
+      }
+    }
+
   </script>
 </body>
 </html>
