@@ -77,6 +77,17 @@
       </div>
     </div>
 
+
+        <div class="box" style="margin-bottom:14px;">
+      <h3 style="margin:0 0 8px;">📷 Cambiar foto de un producto</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="select-producto-foto" style="flex:1; min-width:200px; padding:8px; border:1px solid #d1d5db; border-radius:6px;"></select>
+        <button type="button" onclick="iniciarCambioFoto()" style="width:auto; background:#0284c7; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:bold;">Elegir nueva foto</button>
+      </div>
+    </div>
+
+    
+
     <div class="box">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <h3 style="margin:0;">📋 Inventario Actual</h3>
@@ -117,6 +128,8 @@
       <table><thead><tr><th>Fecha</th><th>Cliente</th><th>Canal</th><th>Total</th></tr></thead><tbody id="ventas"></tbody></table>
     </div>
   </div>
+    <input type="file" id="input-cambiar-foto" accept="image/*" style="display:none;" onchange="procesarCambioFoto(event)">
+
   <script>
     const URL_SB = 'https://' + 'sywjkjceuuffqviqyaik' + '.supabase.co';
     const KEY_SB = 'sb_publishable_BPoZPdN8ZCMJiEA3QVT72A_Pp-ab-wI';
