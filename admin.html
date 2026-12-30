@@ -313,21 +313,19 @@
      
     
     
-       let productoFotoId = null;
+           let productoFotoId = null;
 
     function obtenerConfigSupabase() {
-      const url =
-        (typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL) ||
-        (typeof URL_SUPABASE !== 'undefined' && URL_SUPABASE) ||
-        (typeof supabase !== 'undefined' && supabase.supabaseUrl) ||
-        '';
-      const key =
-        (typeof SUPABASE_KEY !== 'undefined' && SUPABASE_KEY) ||
-        (typeof SUPABASE_ANON_KEY !== 'undefined' && SUPABASE_ANON_KEY) ||
-        (typeof KEY_SUPABASE !== 'undefined' && KEY_SUPABASE) ||
-        (typeof supabase !== 'undefined' && supabase.supabaseKey) ||
-        '';
-      return { url: String(url).replace(/\/+$/, ''), key: String(key) };
+      const textoScripts = Array.from(document.querySelectorAll('script'))
+        .map(s => s.textContent || '')
+        .join('\n');
+
+      const matchId = textoScripts.match(/([a-z0-9]{20})['"\s+]*\.supabase\.co/i);
+      const matchKey = textoScripts.match(/sb_publishable_[A-Za-z0-9_-]+/);
+
+      const url = matchId ? 'https://' + matchId[1] + '.supabase.co' : '';
+      const key = matchKey ? matchKey[0] : '';
+      return { url, key };
     }
 
     async function cargarProductosEnSelectorFoto() {
@@ -412,6 +410,9 @@
       }
     }
 
+
+
+    
 
   </script>
 </body>
