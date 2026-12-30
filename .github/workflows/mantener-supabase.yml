@@ -1,0 +1,20 @@
+name: Mantener Supabase activo
+
+on:
+  schedule:
+    - cron: '0 13 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  consulta:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar tabla productos
+        run: |
+          ID_PROYECTO="sywjkjceuuffqviqyaik"
+          DOMINIO="supabase.co"
+          KEY_PUBLICA="sb_publishable_BPoZPdN8ZCMJiEA3QVT72A_Pp-ab-wI"
+          curl --fail --silent --show-error \
+            "https://${ID_PROYECTO}.${DOMINIO}/rest/v1/productos?select=id&limit=1" \
+            -H "apikey: ${KEY_PUBLICA}" \
+            -H "Authorization: Bearer ${KEY_PUBLICA}"
